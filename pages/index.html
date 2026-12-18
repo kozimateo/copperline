@@ -1,18 +1,18 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Copperline · PCB design review</title><meta name="theme-color" content="#06110b">
-<link rel="stylesheet" href="/static/copperline.css"></head>
+<link rel="stylesheet" href="/static/kit.css"><link rel="stylesheet" href="/static/copperline.css"></head>
 <body>
-<header class="top"><b class="wm"><i></i>COPPERLINE</b><span class="mut">Design review for KiCad boards before you pay for fabrication</span><span class="sp"></span>
+<header class="bs-head top"><a class="wm" href="/">Copperline</a><span class="what">PCB design review</span><div class="tools">
   <label>Fab<select id="fab"></select></label><label>Copper<select id="oz"><option value="1">1 oz</option><option value="2">2 oz</option></select></label><label>Power current (A)<input id="amps" type="number" value="1" step="0.5" min="0.1"></label>
-  <label class="up">Open .kicad_pcb<input type="file" id="f" accept=".kicad_pcb"></label><button id="sample">Sample board</button></header>
+  <label class="up btn">Open .kicad_pcb<input type="file" id="f" accept=".kicad_pcb"></label><button id="sample" class="primary">Sample board</button></div></header>
 <main>
-  <section class="stage"><svg id="pcb" role="img" aria-label="Board"></svg>
+  <section class="stage"><div class="persp" id="persp"><svg id="pcb" role="img" aria-label="Board"></svg></div><button class="sm tilt" id="tilt">2D</button>
     <div class="legend"><span><i class="fcu"></i>F.Cu</span><span><i class="bcu"></i>B.Cu</span><span><i class="pad"></i>pads</span><span><i class="err"></i>error</span><span><i class="warn"></i>warning</span></div>
     <div class="stats" id="st"></div></section>
   <aside>
     <div class="sum" id="sum"></div>
-    <div class="row"><button id="fix" class="cu">Fix what can be fixed</button><button id="dl" class="ghost" hidden>Download fixed board</button></div>
+    <div class="row"><button id="fix" class="primary">Fix what can be fixed</button><button id="dl" hidden>Download fixed board</button></div>
     <p class="mut small" id="fx"></p>
     <ol id="iss"></ol>
   </aside>
@@ -27,12 +27,13 @@ $("#sample").onclick = () => { SRC = null; go(); }; $("#f").onchange = e => e.ta
 ["#fab", "#oz", "#amps"].forEach(s => $(s).onchange = go);
 $("#fix").onclick = async () => { const j = await post("/api/fix"); FIXED = j.pcb; $("#dl").hidden = false;
   $("#fx").innerHTML = `${j.changes.length} edits: ${j.changes.map(c => `${c.kind} ${esc(c.net)} ${c.before}→${c.after}`).join(", ")}. Findings ${j.before} → ${j.after}. Clearance, routing and placement issues stay for you.`; };
+$("#tilt").onclick = () => { const f = $("#persp").classList.toggle("flat"); $("#tilt").textContent = f ? "3D" : "2D"; };
 $("#dl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([FIXED], { type: "text/plain" })); a.download = "board.fixed.kicad_pcb"; a.click(); };
 function draw() {
   const B = R.board, [x0, y0, x1, y1] = B.bbox, pad = 3, W = x1 - x0 + pad * 2, H = y1 - y0 + pad * 2, svg = $("#pcb");
   svg.setAttribute("viewBox", `${x0 - pad} ${y0 - pad} ${W} ${H}`);
   let s = `<defs><pattern id="mask" width="1.2" height="1.2" patternUnits="userSpaceOnUse"><rect width="1.2" height="1.2" fill="#0d3a22"/><circle cx=".6" cy=".6" r=".08" fill="#12482b"/></pattern><filter id="glow"><feGaussianBlur stdDeviation=".25"/></filter></defs>`;
-  s += `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="1.2" fill="url(#mask)" stroke="#c8d6c9" stroke-width=".15"/>`;
+  s += `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="1.2" fill="url(#mask)" stroke="#3a4a3f" stroke-width=".15"/>`;
   const tr = (l, c) => B.tracks.filter(t => t.layer === l).map(t => `<line x1="${t.a[0]}" y1="${t.a[1]}" x2="${t.b[0]}" y2="${t.b[1]}" stroke="${c}" stroke-width="${t.w}" stroke-linecap="round"><title>${esc(t.net)} · ${t.w} mm</title></line>`).join("");
   s += `<g opacity=".75">${tr("B.Cu", "#5f86b8")}</g><g>${tr("F.Cu", "#d8894a")}</g>`;
   s += B.footprints.map(f => f.pads.map(p => p.drill ? `<circle cx="${p.at[0]}" cy="${p.at[1]}" r="${p.size[0] / 2}" fill="#e2b35b"/><circle cx="${p.at[0]}" cy="${p.at[1]}" r="${p.drill / 2}" fill="#06110b"/>`

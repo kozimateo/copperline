@@ -1,5 +1,6 @@
-<h1 align="center">COPPERLINE</h1>
-<p align="center"><b>Design review for KiCad boards before you pay for fabrication.</b><br>Open a <code>.kicad_pcb</code> and Copperline checks it against your fab's limits and against the mistakes that cost a second board spin: thin power traces, missing decoupling, acid traps and copper too close to the edge. Then it writes a corrected copy.</p>
+![Copperline](docs/cover.jpg)
+
+<p><b>Design review for KiCad boards before you pay for fabrication.</b><br>Open a <code>.kicad_pcb</code> and Copperline checks it against your fab's limits and against the mistakes that cost a second board spin: thin power traces, missing decoupling, acid traps and copper too close to the edge. Then it writes a corrected copy.</p>
 
 ![Copperline: board render with numbered findings and the review panel](docs/hero.webp)
 
