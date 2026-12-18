@@ -1,4 +1,4 @@
-![Copperline](docs/cover.jpg)
+![Copperline](docs/cover.svg)
 
 <p><b>Design review for KiCad boards before you pay for fabrication.</b><br>Open a <code>.kicad_pcb</code> and Copperline checks it against your fab's limits and against the mistakes that cost a second board spin: thin power traces, missing decoupling, acid traps and copper too close to the edge. Then it writes a corrected copy.</p>
 
